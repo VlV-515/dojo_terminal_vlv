@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cheatsheet Terminal · Dojo Terminal VlV</title>
+<style>
+  @page { size: Letter landscape; margin: 0; }
+  :root { --tinta: #22262a; --suave: #626a72; --linea: #d5d9dd; --fondo: #f3f4f5; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--tinta); font: 8pt/1.35 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .hoja { width: 279.4mm; height: 215.8mm; padding: 9mm 10mm 7mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+  .hoja:last-child { break-after: auto; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #e6b450; padding-bottom: 5px; margin-bottom: 8px; }
+  h1 { font-size: 15pt; margin: 0; }
+  header span { color: var(--suave); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  section { border: 1px solid var(--linea); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+  h2 { margin: 0; padding: 4px 8px; font-size: 9pt; background: #0b0e14; color: #ffd37a; }
+  h2 small { float: right; color: #aab2bd; font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 2.2px 8px; vertical-align: top; border-top: 1px solid var(--linea); }
+  tr:first-child td { border-top: 0; }
+  td:first-child { width: 47%; }
+  code, pre { font: 7.3pt/1.4 Menlo, Consolas, monospace; }
+  pre { margin: 0; padding: 5px 8px; background: var(--fondo); white-space: pre-wrap; }
+  p { margin: 0; padding: 4px 8px; }
+  .nota { background: #fff6e2; color: #5c3d00; }
+  .rojo h2 { background: #8f2436; color: #fff; }
+  .rojo h2 small { color: #ffd7dd; }
+  footer { color: var(--suave); font-size: 7pt; padding-top: 5px; }
+</style>
+</head>
+<body>
+
+<div class="hoja">
+<header><h1>Terminal: lo de todos los días</h1><span>Dojo Terminal VlV · 1 de 2</span></header>
+<div class="cols">
+<div class="col">
+<section><h2>Moverte <small>módulo 01</small></h2><table>
+<tr><td><code>pwd</code></td><td>Dónde estoy</td></tr>
+<tr><td><code>ls -la</code></td><td>Qué hay, con detalle y ocultos</td></tr>
+<tr><td><code>cd carpeta</code></td><td>Entrar</td></tr>
+<tr><td><code>cd ..</code></td><td>Subir un nivel</td></tr>
+<tr><td><code>cd</code> · <code>cd -</code></td><td>A tu carpeta · a la anterior</td></tr>
+<tr><td><code>.</code> · <code>..</code> · <code>~</code> · <code>/</code></td><td>Aquí · arriba · tu carpeta · raíz</td></tr>
+</table></section>
+<section><h2>Crear, copiar, mover, borrar <small>02</small></h2><table>
+<tr><td><code>mkdir -p a/b</code></td><td>Crear carpetas</td></tr>
+<tr><td><code>touch archivo</code></td><td>Crear archivo vacío</td></tr>
+<tr><td><code>cp origen destino</code></td><td>Copiar archivo</td></tr>
+<tr><td><code>cp -R carpeta copia</code></td><td>Copiar carpeta</td></tr>
+<tr><td><code>mv origen destino</code></td><td>Mover o renombrar</td></tr>
+<tr><td><code>rm -i archivo</code></td><td>Borrar, preguntando</td></tr>
+<tr><td><code>rm -r carpeta</code></td><td>Borrar carpeta y contenido</td></tr>
+</table><p class="nota"><b>rm no usa la Papelera.</b> Mira primero con <code>ls</code>. <code>cp</code> y <code>mv</code> reemplazan sin avisar: usa <code>-i</code>.</p></section>
+<section><h2>Teclas <small>00</small></h2><table>
+<tr><td>Tab · ↑</td><td>Completar · repetir</td></tr>
+<tr><td>Ctrl+C</td><td>Cancelar</td></tr>
+<tr><td>Ctrl+R</td><td>Buscar en el historial</td></tr>
+<tr><td><code>q</code></td><td>Salir de <code>man</code> y <code>less</code></td></tr>
+<tr><td><code>man ls</code></td><td>Manual de un comando</td></tr>
+</table></section>
+</div>
+<div class="col">
+<section><h2>Leer <small>03</small></h2><table>
+<tr><td><code>cat archivo</code></td><td>Completo</td></tr>
+<tr><td><code>less archivo</code></td><td>Por páginas; <code>/texto</code> busca</td></tr>
+<tr><td><code>head -n 20 archivo</code></td><td>El principio</td></tr>
+<tr><td><code>tail -n 20 archivo</code></td><td>El final</td></tr>
+<tr><td><code>tail -f archivo</code></td><td>En vivo</td></tr>
+<tr><td><code>wc -l archivo</code></td><td>Cuántos renglones</td></tr>
+<tr><td><code>nano archivo</code></td><td>Editar: Ctrl+O guarda, Ctrl+X sale</td></tr>
+</table></section>
+<section><h2>Comillas y comodines <small>04</small></h2><table>
+<tr><td><code>"$HOME x"</code></td><td>Un texto; <code>$</code> funciona</td></tr>
+<tr><td><code>'$HOME x'</code></td><td>Texto exacto</td></tr>
+<tr><td><code>*.txt</code> · <code>a-?.txt</code></td><td>Cualquier texto · un carácter</td></tr>
+<tr><td><code>dia-{1..5}</code></td><td>Genera una lista</td></tr>
+<tr><td><code>x="valor"</code></td><td>Crear variable, sin espacios</td></tr>
+<tr><td><code>echo rm *.tmp</code></td><td>Ensayar sin borrar</td></tr>
+</table></section>
+<section><h2>Buscar <small>05</small></h2><table>
+<tr><td><code>grep "x" archivo</code></td><td>Renglones con x</td></tr>
+<tr><td><code>grep -rn "x" src</code></td><td>En una carpeta, con número</td></tr>
+<tr><td><code>-i</code> <code>-c</code> <code>-l</code> <code>-v</code></td><td>Sin mayúsculas · contar · nombres · invertir</td></tr>
+<tr><td><code>find . -name "*.js"</code></td><td>Por nombre</td></tr>
+<tr><td><code>find . -type f -size +1M</code></td><td>Por tamaño</td></tr>
+<tr><td><code>find … -delete</code></td><td><b>Ya no busca: borra</b></td></tr>
+</table></section>
+</div>
+<div class="col">
+<section><h2>Conectar <small>06</small></h2><table>
+<tr><td><code>a ; b</code></td><td>b siempre</td></tr>
+<tr><td><code>a &amp;&amp; b</code></td><td>b solo si a salió bien</td></tr>
+<tr><td><code>a || b</code></td><td>b solo si a falló</td></tr>
+<tr><td><code>a | b</code></td><td>La salida de a entra a b</td></tr>
+<tr><td><code>a &gt; f</code> · <code>a &gt;&gt; f</code></td><td>Reemplaza · agrega</td></tr>
+<tr><td><code>a &gt; f 2&gt;&amp;1</code></td><td>Resultados y errores a f</td></tr>
+<tr><td><code>a 2&gt; /dev/null</code></td><td>Tirar los errores</td></tr>
+<tr><td><code>a | tee f</code></td><td>Ver y guardar</td></tr>
+</table></section>
+<section><h2>Permisos y programas <small>07</small></h2><table>
+<tr><td><code>ls -l</code></td><td>r=4 leer, w=2 escribir, x=1 ejecutar</td></tr>
+<tr><td><code>chmod +x s.sh</code></td><td>Poder ejecutarlo</td></tr>
+<tr><td><code>chmod 600 llave</code></td><td>Solo para ti</td></tr>
+<tr><td><code>which python3</code></td><td>Dónde está un programa</td></tr>
+<tr><td><code>./s.sh</code></td><td>Ejecutar algo de esta carpeta</td></tr>
+<tr><td><code>brew install jq</code></td><td>Instalar (macOS)</td></tr>
+</table></section>
+<section><h2>Procesos y red <small>08</small></h2><table>
+<tr><td><code>lsof -i :3000</code></td><td>Quién usa el puerto</td></tr>
+<tr><td><code>kill 1234</code></td><td>Terminar ese proceso</td></tr>
+<tr><td><code>comando &amp;</code></td><td>En segundo plano</td></tr>
+<tr><td><code>curl -i URL</code></td><td>Respuesta con código</td></tr>
+<tr><td><code>curl -d datos URL</code></td><td><b>Envía</b> datos</td></tr>
+</table></section>
+</div>
+</div>
+<footer>Dojo Terminal VlV · Licencia MIT</footer>
+</div>
+
+<div class="hoja">
+<header><h1>Terminal: entender a la IA</h1><span>Dojo Terminal VlV · 2 de 2</span></header>
+<div class="cols">
+<div class="col">
+<section><h2>Transformar <small>módulo 09</small></h2><table>
+<tr><td><code>sed -n '10,20p' f</code></td><td>Renglones 10 a 20 (solo lee)</td></tr>
+<tr><td><code>sed 's/a/b/g' f</code></td><td>Reemplazar en pantalla</td></tr>
+<tr><td><code>sed -i '' 's/a/b/g' f</code></td><td><b>Modifica</b> (macOS). Linux: sin <code>''</code></td></tr>
+<tr><td><code>cut -d, -f2 f</code></td><td>Columna 2 de un CSV</td></tr>
+<tr><td><code>sort -u f</code></td><td>Ordenar sin repetidos</td></tr>
+<tr><td><code>awk '{ print $1 }' f</code></td><td>Primera columna</td></tr>
+<tr><td><code>jq -r '.[].nombre' f</code></td><td>Sacar un campo de un JSON</td></tr>
+</table><pre># los 5 más repetidos
+… | sort | uniq -c | sort -rn | head -n 5</pre></section>
+<section><h2>Heredocs <small>10</small></h2><pre>cat &gt; archivo &lt;&lt;'EOF'
+texto de varios renglones
+EOF
+
+python3 - &lt;&lt;'EOF'
+print("programa incrustado")
+EOF</pre><table>
+<tr><td><code>&lt;&lt;'EOF'</code></td><td>Deja todo tal cual</td></tr>
+<tr><td><code>&lt;&lt;EOF</code></td><td>Cambia <code>$variables</code></td></tr>
+<tr><td><code>&lt;&lt;&lt; "texto"</code></td><td>Un solo texto</td></tr>
+</table><p class="nota">Lo importante está adentro: <code>write_text</code> y <code>"w"</code> escriben; <code>rmtree</code> y <code>unlink</code> borran; <code>requests</code> y <code>urllib</code> usan la red.</p></section>
+<section><h2>Git <small>13</small></h2><table>
+<tr><td><code>git status</code> · <code>git diff</code></td><td>Qué cambió</td></tr>
+<tr><td><code>git switch -c rama</code></td><td>Rama nueva</td></tr>
+<tr><td><code>git add f</code> · <code>git commit</code></td><td>Preparar · guardar</td></tr>
+<tr><td><code>git restore f</code></td><td>Descartar cambios de f</td></tr>
+<tr><td><code>git push</code></td><td><b>Publicar</b></td></tr>
+</table></section>
+</div>
+<div class="col">
+<section><h2>Automatizar <small>11</small></h2><pre>hoy=$(date +%F)     # resultado de un comando
+
+if [ -f config.json ]; then
+  echo "existe"
+fi
+
+for f in *.png; do
+  cp "$f" "respaldo/$f"
+done
+
+while IFS= read -r linea; do
+  echo "$linea"
+done &lt; tareas.txt
+
+find . -name "*.tmp" -print0 | xargs -0 rm</pre>
+<p class="nota">Siempre <code>"$f"</code> entre comillas. Ensaya con <code>echo</code> antes de <code>rm</code>.</p></section>
+<section><h2>Script seguro <small>12</small></h2><pre>#!/bin/bash
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "Uso: $0 carpeta" &gt;&amp;2
+  exit 1
+fi
+
+cd "$1" || exit 1
+rm -rf "${SALIDA:?}/tmp"</pre><table>
+<tr><td><code>-e</code> · <code>-u</code></td><td>Para si algo falla · si falta una variable</td></tr>
+<tr><td><code>pipefail</code></td><td>La tubería falla si falla una parte</td></tr>
+<tr><td><code>${X:?}</code></td><td>Para si X está vacía</td></tr>
+<tr><td><code>$1</code> · <code>$#</code> · <code>"$@"</code></td><td>Primero · cuántos · todos</td></tr>
+<tr><td><code>bash -n s.sh</code></td><td>Revisar sin ejecutar</td></tr>
+<tr><td><code>bash -x s.sh</code></td><td>Ver cada paso</td></tr>
+</table></section>
+<section><h2>Leer un comando largo <small>06</small></h2><p>Córtalo en <code>&amp;&amp;</code>, <code>;</code> y <code>|</code>. Traduce cada pieza. <b>Vale lo que su parte más peligrosa</b>, que suele ir al final.</p></section>
+</div>
+<div class="col">
+<section><h2>¿Apruebo este permiso? <small>14</small></h2><p><b>1. ¿Qué toca?</b> Lee, cambia o borra.<br><b>2. ¿Dónde?</b> Proyecto, toda la computadora o internet.<br><b>3. ¿Se puede deshacer?</b> ¿Está en git? ¿Se regenera?</p>
+<table>
+<tr><td><b>Leer</b></td><td><code>ls</code> <code>cat</code> <code>grep</code> <code>find</code> <code>sed -n</code> <code>git diff</code></td></tr>
+<tr><td><b>Modificar</b></td><td><code>mkdir</code> <code>cp</code> <code>mv</code> <code>sed -i</code> <code>git commit</code> <code>npm install</code></td></tr>
+<tr><td><b>Peligro</b></td><td>Las señales de abajo</td></tr>
+</table></section>
+<section class="rojo"><h2>Detente y lee completo <small>14</small></h2><table>
+<tr><td><code>rm -rf "$X"/*</code></td><td>Si X está vacía, borra desde la raíz</td></tr>
+<tr><td><code>curl … | sh</code></td><td>Ejecuta algo que nadie leyó</td></tr>
+<tr><td><code>sudo …</code></td><td>Sin protecciones</td></tr>
+<tr><td><code>curl -d</code> <code>-F</code> <code>-T</code></td><td>Envía datos tuyos</td></tr>
+<tr><td><code>find … -delete</code></td><td>Parece búsqueda</td></tr>
+<tr><td><code>git push --force</code></td><td>Puede borrar trabajo ajeno</td></tr>
+<tr><td><code>git reset --hard</code></td><td>Pierde lo que no tiene commit</td></tr>
+<tr><td><code>chmod -R 777</code></td><td>Abierto a cualquiera</td></tr>
+<tr><td><code>~/.ssh</code> <code>~/.zshrc</code> <code>.env</code></td><td>Llaves, configuración y secretos</td></tr>
+</table></section>
+<section><h2>Qué contestar <small>14</small></h2><p>«Muéstrame primero la lista de lo que borrarías.»<br>«Hazlo sin sudo.»<br>«Descarga el script y muéstramelo antes de correrlo.»<br>«Haz un commit antes.»</p>
+<p class="nota">«Permitir siempre» va bien con <code>git status</code>, <code>ls</code> o <code>grep</code>. Nunca con <code>python3</code>, <code>bash</code>, <code>rm</code>, <code>curl</code> o <code>sudo</code>.</p></section>
+</div>
+</div>
+<footer>Dojo Terminal VlV · Licencia MIT</footer>
+</div>
+</body>
+</html>
