@@ -24,6 +24,7 @@ preparar() {
 """Servidor de juguete de la kata 08. Solo escucha en tu propia computadora."""
 import http.server
 import os
+import socketserver
 import sys
 
 puerto = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
@@ -42,8 +43,11 @@ class Pagina(http.server.BaseHTTPRequestHandler):
         pass
 
 
+# TCPServer y no HTTPServer: ese busca el nombre del equipo en la red y en
+# algunas Mac tarda muchos segundos en arrancar.
+socketserver.TCPServer.allow_reuse_address = True
 try:
-    servidor = http.server.HTTPServer(("127.0.0.1", puerto), Pagina)
+    servidor = socketserver.TCPServer(("127.0.0.1", puerto), Pagina)
 except OSError:
     sys.exit(f"El puerto {puerto} está ocupado. Prueba con: python3 servidor.py 9000 &")
 

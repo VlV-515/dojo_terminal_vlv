@@ -21,7 +21,7 @@ probar_kata() {
   local k="$1" shell="$2" base="$TRABAJO/$1-$2" salida rojos total n
   export DOJO_ZONA="$base/zona" DOJO_ESTADO="$base/estado" TMPDIR="$base/tmp"
   mkdir -p "$TMPDIR"
-  error() { printf 'FALLA %s (%s): %s\n%s\n' "$k" "$shell" "$1" "${salida:-}"; exit 1; }
+  error() { printf 'FALLA %s (%s): %s\n%s\n' "$k" "$shell" "$1" "${salida:-}"; echo s | "$RAIZ/dojo" reiniciar "$k" > /dev/null 2>&1; exit 1; }
 
   salida="$("$RAIZ/dojo" empezar "$k" 2>&1)" || error "no se pudo preparar"
   salida="$("$RAIZ/dojo" revisar 2>&1)" && error "recién preparada ya está en verde"
@@ -33,7 +33,9 @@ probar_kata() {
   done
   salida="$("$RAIZ/dojo" pista "$k" $((n)) 2>&1)" && error "hay pistas de un ejercicio que no existe"
 
-  salida="$(cd "$DOJO_ZONA/$k" && "$shell" "$RAIZ/soluciones/$k.sh" 2>&1)" || error "la solución terminó con error"
+  # A un archivo, no a $( ): si la solución deja un programa prendido, $( ) esperaría por siempre.
+  (cd "$DOJO_ZONA/$k" && perl -e 'alarm 60; exec @ARGV' "$shell" "$RAIZ/soluciones/$k.sh") > "$base/solucion.txt" 2>&1 < /dev/null ||
+    { salida="$(cat "$base/solucion.txt")"; error "la solución terminó con error o tardó más de 60 segundos"; }
   salida="$("$RAIZ/dojo" revisar 2>&1)" || error "la solución no pasa"
   rojos="$(printf '%s\n' "$salida" | grep -c '✓')"
   [ "$rojos" -eq "$total" ] || error "se esperaban $total ejercicios en verde y hay $rojos"
