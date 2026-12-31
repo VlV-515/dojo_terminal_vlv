@@ -1,0 +1,14 @@
+# Avance y zona de práctica del alumno
+/.dojo/
+/zona/
+/progreso.local.md
+
+# Ajustes locales de Claude Code
+/CLAUDE.local.md
+/.claude/settings.local.json
+
+# Sistema operativo / editores
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
