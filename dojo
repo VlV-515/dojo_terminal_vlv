@@ -1,0 +1,235 @@
+#!/bin/bash
+# dojo — comando de práctica de Dojo Terminal VlV.
+# Compatible con el Bash 3.2 que trae macOS y con Bash 5 en Linux.
+set -u
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+KATAS="$RAIZ/practica/katas"
+# Las pruebas automáticas cambian estas dos rutas para no tocar el avance del alumno.
+ZONA="${DOJO_ZONA:-$RAIZ/zona}"
+ESTADO="${DOJO_ESTADO:-$RAIZ/.dojo}"
+
+# shellcheck source=practica/lib/revisar.sh
+. "$RAIZ/practica/lib/revisar.sh"
+
+ayuda() {
+  cat <<'FIN'
+Dojo Terminal VlV
+
+Uso: dojo <comando> [número]
+
+  lista            Muestra las katas y cuáles ya terminaste
+  empezar 02       Prepara la kata 02 en zona/02 y muestra la misión
+  mision           Repite la misión de la kata actual
+  revisar          Revisa tu avance en la kata actual
+  pista [3]        Da una pista del ejercicio 3 (o del primero que falla)
+  reiniciar        Borra tu avance de la kata actual y la deja como nueva
+  ayuda            Muestra este texto
+
+mision, revisar, pista y reiniciar también aceptan una kata: dojo revisar 02
+Para usar «dojo» desde cualquier carpeta, en la raíz del dojo escribe:
+
+  export PATH="$PWD:$PATH"
+FIN
+}
+
+fallar() {
+  printf '%s\n' "$*" >&2
+  exit 2
+}
+
+# Acepta 2 o 02 y escribe 02. El 10# evita que 08 y 09 se lean como octal.
+normalizar() {
+  case "$1" in
+    [0-9] | [0-9][0-9]) printf '%02d' "$((10#$1))" ;;
+    *) return 1 ;;
+  esac
+}
+
+kata_actual() {
+  [ -f "$ESTADO/actual" ] && cat "$ESTADO/actual"
+}
+
+# Deja en K el número de kata: el que se pidió o la actual.
+elegir_kata() {
+  local pedida="${1:-}"
+  if [ -n "$pedida" ]; then
+    K="$(normalizar "$pedida")" || fallar "«$pedida» no es un número de kata. Mira: dojo lista"
+  else
+    K="$(kata_actual)" || fallar "Todavía no empiezas una kata. Prueba: dojo empezar 00"
+  fi
+  [ -f "$KATAS/$K.sh" ] || fallar "No existe la kata $K. Mira: dojo lista"
+  AREA="$ZONA/$K"
+}
+
+cargar() {
+  # shellcheck disable=SC1090
+  . "$KATAS/$K.sh"
+}
+
+exigir_area() {
+  [ -d "$AREA" ] || fallar "La kata $K no está preparada. Escribe: dojo empezar $K"
+}
+
+lista() {
+  local archivo numero marca
+  printf 'Katas de Dojo Terminal VlV\n\n'
+  for archivo in "$KATAS"/[0-9][0-9].sh; do
+    numero="$(basename "$archivo" .sh)"
+    marca=' '
+    [ -f "$ESTADO/hechas/$numero" ] && marca='✓'
+    printf '  [%s] %s  %s\n' "$marca" "$numero" "$(. "$archivo" && printf '%s' "$TITULO")"
+  done
+  if K="$(kata_actual)"; then
+    printf '\nKata actual: %s\n' "$K"
+  else
+    printf '\nEmpieza con: dojo empezar 00\n'
+  fi
+}
+
+mostrar_mision() {
+  cargar
+  printf '\n%s%s · %s%s\n\n' "$NEGRITA" "$K" "$TITULO" "$NORMAL"
+  mision
+  printf '\nTu carpeta de práctica:\n\n  cd %s\n\n' "$(entre_comillas "$AREA")"
+  printf 'Cuando quieras saber cómo vas: dojo revisar\n'
+}
+
+empezar() {
+  [ -n "${1:-}" ] || fallar "Dime qué kata: dojo empezar 02"
+  elegir_kata "$1"
+  mkdir -p "$ESTADO/hechas" || fallar "No pude crear $ESTADO"
+  if [ -d "$AREA" ]; then
+    printf 'La kata %s ya estaba empezada: conservo tu avance. Para empezar de cero: dojo reiniciar\n' "$K"
+  else
+    preparar_en "$AREA" || fallar "No pude preparar la kata $K en $AREA"
+  fi
+  printf '%s\n' "$K" > "$ESTADO/actual"
+  mostrar_mision
+}
+
+preparar_en() {
+  mkdir -p "$1" && (
+    cd "$1" || exit 1
+    VARIANTE=1
+    cargar
+    preparar
+  )
+}
+
+revisar_kata() {
+  exigir_area
+  preparar_revision
+  (
+    cd "$AREA" || exit 1
+    cargar
+    revisar
+    terminar_revision
+  )
+}
+
+comando_revisar() {
+  elegir_kata "${1:-}"
+  printf '\nRevisando la kata %s…\n\n' "$K"
+  if revisar_kata; then
+    mkdir -p "$ESTADO/hechas"
+    date '+%Y-%m-%d' > "$ESTADO/hechas/$K"
+    printf '\n%s¡Kata %s completa!%s ' "$VERDE" "$K" "$NORMAL"
+    local siguiente
+    siguiente="$(printf '%02d' "$((10#$K + 1))")"
+    if [ -f "$KATAS/$siguiente.sh" ]; then
+      printf 'Sigue: dojo empezar %s\n' "$siguiente"
+    else
+      printf 'Terminaste el dojo. Felicidades.\n'
+    fi
+  else
+    printf '\nTodavía falta. ¿Te atoraste? Escribe: dojo pista\n'
+    return 1
+  fi
+}
+
+# dojo pista | dojo pista 3 | dojo pista 02 3
+pista() {
+  local ejercicio='' nivel total archivo
+  if [ $# -ge 2 ]; then
+    elegir_kata "$1"
+    ejercicio="$2"
+  else
+    elegir_kata ''
+    ejercicio="${1:-}"
+  fi
+  exigir_area
+  if [ -z "$ejercicio" ]; then
+    if revisar_kata > /dev/null 2>&1; then
+      printf 'Todo está en verde: no necesitas pista.\n'
+      return 0
+    fi
+    ejercicio="$(cat "$TEMPORAL/primer_fallo" 2> /dev/null)"
+  fi
+  case "$ejercicio" in
+    '' | *[!0-9]*) fallar "Dime el número del ejercicio: dojo pista 1" ;;
+  esac
+  ejercicio="$((10#$ejercicio))"
+  total="$(cargar && pistas "$ejercicio" | wc -l | tr -d ' ')"
+  [ "$total" -gt 0 ] || fallar "La kata $K no tiene ejercicio $ejercicio."
+
+  archivo="$ESTADO/pistas/$K-$ejercicio"
+  nivel=0
+  [ -f "$archivo" ] && nivel="$(cat "$archivo")"
+  [ "$nivel" -lt "$total" ] && nivel=$((nivel + 1))
+  mkdir -p "$ESTADO/pistas"
+  printf '%s\n' "$nivel" > "$archivo"
+
+  printf 'Kata %s, ejercicio %s, pista %s de %s:\n\n  ' "$K" "$ejercicio" "$nivel" "$total"
+  (cargar && pistas "$ejercicio" | sed -n "${nivel}p")
+  if [ "$nivel" -eq "$total" ]; then
+    printf '\nEs la última. Repasa el módulo %s si aún no sale.\n' "$K"
+  else
+    printf '\nInténtalo antes de pedir la siguiente.\n'
+  fi
+}
+
+reiniciar() {
+  local respuesta
+  elegir_kata "${1:-}"
+  exigir_area
+  printf 'Voy a borrar todo lo que hiciste en %s\n¿Seguro? Escribe s para continuar: ' "$AREA"
+  read -r respuesta || respuesta=''
+  case "$respuesta" in
+    s | S | si | sí | SI | Sí) ;;
+    *)
+      printf '\nNo borré nada.\n'
+      return 1
+      ;;
+  esac
+  (cd "$AREA" && cargar && limpiar)
+  # Se vacía la carpeta sin borrarla para no dejar tu terminal en una carpeta que ya no existe.
+  find "$AREA" -mindepth 1 -delete || fallar "No pude vaciar $AREA"
+  rm -f "$ESTADO/pistas/$K-"* "$ESTADO/hechas/$K"
+  preparar_en "$AREA" || fallar "No pude preparar la kata $K"
+  printf '\nKata %s como nueva. La misión: dojo mision\n' "$K"
+}
+
+principal() {
+  local comando="${1:-ayuda}"
+  [ $# -gt 0 ] && shift
+  case "$comando" in
+    lista | progreso) lista ;;
+    empezar) empezar "$@" ;;
+    mision | misión)
+      elegir_kata "${1:-}"
+      mostrar_mision
+      ;;
+    revisar) comando_revisar "$@" ;;
+    pista) pista "$@" ;;
+    reiniciar) reiniciar "$@" ;;
+    ayuda | -h | --help) ayuda ;;
+    *)
+      printf 'No conozco «%s».\n\n' "$comando" >&2
+      ayuda >&2
+      exit 2
+      ;;
+  esac
+}
+
+principal "$@"
